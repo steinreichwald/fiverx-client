@@ -3,15 +3,9 @@
 from __future__ import division, absolute_import, print_function, unicode_literals
 
 from argparse import ArgumentParser
-from ConfigParser import SafeConfigParser
-from datetime import datetime as DateTime
-import os
-import time
+from configparser import SafeConfigParser
 
-from babel.util import LOCALTZ
-from soapfish import xsd
 import requests
-from requests.auth import HTTPBasicAuth
 
 
 def submission_xml(customer_id, pharmacy_id, password, prescription_xml_template):
