@@ -2,8 +2,8 @@
 import re
 
 from docopt import docopt
+from dotmap import DotMap
 from lxml import etree
-from soapfish.lib.attribute_dict import AttrDict
 
 
 __all__ = [
@@ -21,6 +21,11 @@ __all__ = [
 PREZEPT = 'prezept'
 MUSTER16 = 'muster16'
 EREZEPT = 'erezept'
+
+
+class StaticDotMap(DotMap):
+    def __init__(self, *args, **kwargs):
+        super(StaticDotMap, self).__init__(*args, _dynamic=False, **kwargs)
 
 
 def parse_command_args(doc_str, command_args, global_args):
@@ -74,8 +79,8 @@ except ImportError:
     colorama = None
     is_colorama_available = False
     class TermColor:
-        Fore = AttrDict({'GREEN': None, 'RED': None, 'YELLOW': None})
-        Style = AttrDict({'BRIGHT': None})
+        Fore = StaticDotMap({'GREEN': None, 'RED': None, 'YELLOW': None})
+        Style = StaticDotMap({'BRIGHT': None})
 
 def is_colorama_initialized():
     if not is_colorama_available:
