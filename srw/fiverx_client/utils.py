@@ -50,7 +50,7 @@ def pprint_xml(xml_str):
     print(prettify_xml(xml_str))
 
 def decode_xml_bytes(xml_bytes):
-    xml_decl_pattern = b'^<\?xml [^>]*?encoding="([^"]+)".*?>\s*'
+    xml_decl_pattern = br'^<\?xml [^>]*?encoding="([^"]+)".*?>\s*'
     regex_xml_declaration = re.compile(xml_decl_pattern)
     match_decl = regex_xml_declaration.search(xml_bytes)
     if match_decl:
@@ -63,7 +63,7 @@ def decode_xml_bytes(xml_bytes):
 def strip_xml_encoding(xml_str):
     # lxml will complain when loading a ("unicode") string with XML encoding declaration
     if xml_str.startswith('<?xml version='):
-        return re.sub('^.+?\?>\s*', '', xml_str)
+        return re.sub(r'^.+?\?>\s*', '', xml_str)
     return xml_str
 
 

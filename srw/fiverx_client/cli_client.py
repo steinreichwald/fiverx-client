@@ -247,16 +247,16 @@ def get_soap_user_and_apo_ik(settings):
     apo_ik = settings.get('soap_apoik')
     assert (soap_user or apo_ik)
     if (not soap_user) and apo_ik:
-        assert re.match('^\d{9}$', apo_ik)
+        assert re.match(r'^\d{9}$', apo_ik)
         soap_user = apo_ik
     elif (not apo_ik) and soap_user:
-        assert re.match('^\d{9}$', soap_user)
+        assert re.match(r'^\d{9}$', soap_user)
         apo_ik = soap_user
     return (soap_user, apo_ik)
 
 def contains_hostname(url_str):
     url = urlparse(url_str)
-    ipv4_regex = re.compile('^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$')
+    ipv4_regex = re.compile(r'^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$')
     # url.hostname only contains the hostname/IP address without port
     contains_ipv4 = ipv4_regex.match(url.hostname)
     return not contains_ipv4
