@@ -29,7 +29,8 @@ Subcommands:
 """
 # subcommand names are added automatically
 
-import cgi
+from collections.abc import Mapping
+
 from configparser import ConfigParser
 import functools
 from pathlib import Path
@@ -184,7 +185,7 @@ def submit_soap_request(ws_url, soap_xml, payload_xpath, *, use_chunking=False, 
                 print(msg)
                 print(str(e))
         return _R(15, nagios=_N.CRITICAL, message=msg+f': {str(e)}')
-    mimetype, options = cgi.parse_header(response.headers['Content-Type'])
+    mimetype = _get_mimetype(response.headers)
     if mimetype == 'text/html':
         msg = f'HTML response: Status {response.status_code} (text/html)'
         if not quiet:
@@ -198,6 +199,12 @@ def submit_soap_request(ws_url, soap_xml, payload_xpath, *, use_chunking=False, 
         return _R(21, nagios=_N.CRITICAL, message=msg)
     result = process_soap_response(response, payload_xpath, quiet=quiet)
     return _R(result)
+
+def _get_mimetype(headers: Mapping[str, str]) -> str:
+    content_type = headers['Content-Type']
+    mimetype = content_type.split(';', 1)[0]
+    return mimetype.strip().lower()
+
 
 def _result_or_value(value, *, use_nagios_output, nagios=None, message=None):
     is_result = hasattr(value, 'nagios')
