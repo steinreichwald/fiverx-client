@@ -88,8 +88,25 @@ def send_request(ws_url, soap_xml, chunked=True, *, verify_cert=True, hostname=N
         # avoid "InsecureRequestWarning" from urllib3:
         # "Unverified HTTPS request is being made. Adding certificate verification is strongly advised."
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    response = requests.post(ws_url, data=data, headers=headers, verify=verify_cert, allow_redirects=False)
+    with requests.Session() as session:
+        if hostname and ws_url.startswith('https://'):
+            # The URL may reference a specific IP address (bypassing DNS/load
+            # balancer). Send the configured hostname via SNI as well:
+            # Apache 2.4.64+ responds with "421 Misdirected Request" if the
+            # Host header selects a virtual host which does not match the SNI.
+            session.mount('https://', _SNIAdapter(server_hostname=hostname))
+        response = session.post(ws_url, data=data, headers=headers, verify=verify_cert, allow_redirects=False)
     return response
+
+
+class _SNIAdapter(requests.adapters.HTTPAdapter):
+    def __init__(self, server_hostname, **kwargs):
+        self._server_hostname = server_hostname
+        super().__init__(**kwargs)
+
+    def init_poolmanager(self, *args, **kwargs):
+        kwargs['server_hostname'] = self._server_hostname
+        super().init_poolmanager(*args, **kwargs)
 
 def minimize_xml(xml_str):
     minimized_payload = ''
