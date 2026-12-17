@@ -32,7 +32,7 @@ def extract_payload_main(argv=sys.argv):
     fiverx_root, = tuple(soap_body)
 
     fiverx_tag = fiverx_root.tag
-    match = re.match('\{(.+)\}(.+)', fiverx_tag)
+    match = re.match(r'\{(.+)\}(.+)', fiverx_tag)
     ns_qualifier, tag_name = match.groups()
 
     if tag_name in ('sendeRezepte', 'pruefeRezept'):
